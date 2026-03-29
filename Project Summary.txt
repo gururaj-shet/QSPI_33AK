@@ -1,0 +1,179 @@
+  Project Structure
+
+  QSPI_33AK/
+  ├── include/
+  │   ├── qspi_emulation.h     # QSPI API definitions and types
+  │   └── system_config.h      # System clock and pin configuration
+  ├── src/
+  │   ├── main.c               # Test application with 10 validation tests
+  │   ├── qspi_emulation.c     # QSPI implementation using SPI/DMA/CLC/PTG
+  │   └── system_config.c      # System initialization and config bits
+  ├── nbproject/
+  │   ├── project.xml          # MPLAB X project definition
+  │   └── configurations.xml   # Build configuration for dsPIC33AK512MPS512
+  ├── Makefile                 # Command-line build support
+  └── TEST_PROCEDURE.md        # Comprehensive test procedure document
+
+  Key Features Implemented
+
+  ┌────────────┬──────────────────────────────────────────────────────────────┐
+  │ Peripheral │                           Function                           │
+  ├────────────┼──────────────────────────────────────────────────────────────┤
+  │ SPI1       │ Base clock generation (20 MHz), standard mode data transfer  │
+  ├────────────┼──────────────────────────────────────────────────────────────┤
+  │ DMA Ch0/1  │ TX/RX data without CPU intervention                          │
+  ├────────────┼──────────────────────────────────────────────────────────────┤
+  │ DMA Ch2    │ Quad mode parallel data output (PTG-triggered)               │
+  ├────────────┼──────────────────────────────────────────────────────────────┤
+  │ CLC1-4     │ Data path multiplexing for IO0-IO3 (standard/quad switching) │
+  ├────────────┼──────────────────────────────────────────────────────────────┤
+  │ PTG        │ Precise timing for quad mode clock and DMA triggers          │
+  └────────────┴──────────────────────────────────────────────────────────────┘
+
+  Pin Mapping
+
+  ┌────────┬─────┬─────────────────────────────────────┐
+  │ Signal │ Pin │              Function               │
+  ├────────┼─────┼─────────────────────────────────────┤
+  │ IO0    │ RB0 │ Data line 0 (MOSI in standard mode) │
+  ├────────┼─────┼─────────────────────────────────────┤
+  │ IO1    │ RB1 │ Data line 1 (MISO in standard mode) │
+  ├────────┼─────┼─────────────────────────────────────┤
+  │ IO2    │ RB2 │ Data line 2 (Quad mode)             │
+  ├────────┼─────┼─────────────────────────────────────┤
+  │ IO3    │ RB3 │ Data line 3 (Quad mode)             │
+  ├────────┼─────┼─────────────────────────────────────┤
+  │ CLK    │ RB4 │ SPI Clock                           │
+  ├────────┼─────┼─────────────────────────────────────┤
+  │ CS     │ RB5 │ Chip Select (active low)            │
+  └────────┴─────┴─────────────────────────────────────┘
+
+  Test Procedure Summary
+
+  The TEST_PROCEDURE.md file contains 26 detailed tests across 9 phases:
+
+  1. Build Verification - Compilation check
+  2. Hardware Init - Clock (200 MHz) and GPIO verification
+  3. SPI Tests - Loopback, frequency verification
+  4. DMA Tests - TX/RX channels, throughput measurement
+  5. CLC Tests - Data path multiplexing for standard/quad modes
+  6. PTG Tests - Clock generation, trigger timing, interrupts
+  7. Flash Integration - JEDEC ID, read/write/erase operations
+  8. Performance - Throughput benchmarks (>2 MB/s standard, >6 MB/s quad)
+  9. Stress Tests - Continuous operation, mode switching
+
+  To Build and Test
+
+  1. Open the project in MPLAB X IDE
+  2. Connect PICkit 5 or ICD 5 to the target board
+  3. Build (F11) and program the device
+  4. Connect logic analyzer to RB0-RB5 to observe QSPI signals
+  5. For flash tests, connect a QSPI flash (e.g., W25Q32, SST26VF032B)
+
+
+----------------------------------------------------------------------------------------------------
+
+ Project Structure
+
+  QSPI_33AK/
+  ├── include/
+  │   ├── qspi_emulation.h      # QSPI API definitions
+  │   ├── system_config.h       # Explorer 16/32 pin mappings
+  │   └── uart_debug.h          # UART debug + waveform capture API
+  ├── src/
+  │   ├── main.c                # Test app with interactive commands
+  │   ├── qspi_emulation.c      # QSPI implementation (SPI/DMA/CLC/PTG)
+  │   ├── system_config.c       # System init + config bits
+  │   └── uart_debug.c          # UART + waveform capture to PC
+  ├── nbproject/                # MPLAB X project files
+  ├── pc_tools/
+  │   ├── qspi_scope_simulator.py   # PC Oscilloscope GUI
+  │   ├── serial_terminal.py        # Simple serial terminal
+  │   ├── requirements.txt          # Python dependencies
+  │   └── run_scope.bat             # One-click launcher
+  ├── Makefile
+  └── TEST_PROCEDURE.md
+
+  Hardware Setup (Your Boards)
+
+  ┌────────────────┬─────────────┬───────────────────────────┐
+  │     Board      │ Part Number │           Role            │
+  ├────────────────┼─────────────┼───────────────────────────┤
+  │ GP DIM         │ EV74H48A    │ dsPIC33AK512MPS512 module │
+  ├────────────────┼─────────────┼───────────────────────────┤
+  │ Explorer 16/32 │ EV80L65A    │ Base board with USB-UART  │
+  └────────────────┴─────────────┴───────────────────────────┘
+
+  Connections
+
+  1. Insert the GP DIM (EV74H48A) into the Explorer 16/32 (EV80L65A)
+  2. Connect USB cable to J11 on Explorer 16/32 (USB-UART bridge)
+  3. Connect PICkit 5 to the debug header
+
+  UART Debug Output
+
+  - Port: USB (connector J11 on Explorer 16/32)
+  - Baud: 115200, 8N1
+  - TX Pin: RC1 (RP49)
+  - RX Pin: RC0 (RP48)
+
+  PC Scope Simulator (No Physical Scope Needed!)
+
+  Since you don't have a physical scope, I've created a Python-based scope simulator:
+
+  Quick Start
+
+  cd pc_tools
+  pip install pyserial matplotlib numpy
+  python qspi_scope_simulator.py
+
+  Or just double-click run_scope.bat
+
+  Features
+
+  - Real-time waveform display of CLK, CS, IO0-IO3
+  - UART log viewer showing all debug messages
+  - Waveform capture triggered by firmware
+  - Save to CSV for offline analysis
+  - Zoom in/out on time axis
+
+  Interactive Commands
+
+  Once the board is running, send these characters via the serial terminal:
+
+  ┌─────┬──────────────────────────────────────────────────┐
+  │ Key │                      Action                      │
+  ├─────┼──────────────────────────────────────────────────┤
+  │ r   │ Re-run all tests                                 │
+  ├─────┼──────────────────────────────────────────────────┤
+  │ w   │ Run waveform demo (best for scope visualization) │
+  ├─────┼──────────────────────────────────────────────────┤
+  │ i   │ Read Flash JEDEC ID                              │
+  ├─────┼──────────────────────────────────────────────────┤
+  │ s   │ Read Flash Status Register                       │
+  ├─────┼──────────────────────────────────────────────────┤
+  │ d   │ Dump first 256 bytes                             │
+  ├─────┼──────────────────────────────────────────────────┤
+  │ q   │ Quad mode demo                                   │
+  ├─────┼──────────────────────────────────────────────────┤
+  │ h   │ Show help                                        │
+  └─────┴──────────────────────────────────────────────────┘
+
+  Test Procedure (Quick Start)
+
+  1. Build & Program:
+    - Open project in MPLAB X
+    - Build (F11)
+    - Program device with PICkit 5
+  2. Connect to PC:
+    - USB to J11 on Explorer 16/32
+    - Open scope simulator or serial terminal
+  3. Run Tests:
+    - Tests run automatically on boot
+    - LED D3 blinks = running
+    - LED D4 on = error detected
+    - Watch waveforms in scope simulator
+  4. Interactive Testing:
+    - Press w for waveform demo
+    - Press q for quad mode demo
+    - Watch captured waveforms in the scope GUI

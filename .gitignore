@@ -1,0 +1,14 @@
+# Build artifacts
+build/
+dist/
+debug/
+.generated_files/
+
+# IDE files
+nbproject/private/
+*.log
+*.tmp
+
+# OS files
+Thumbs.db
+.DS_Store

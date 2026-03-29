@@ -1,0 +1,4 @@
+# Python dependencies for QSPI Scope Simulator
+pyserial>=3.5
+matplotlib>=3.5.0
+numpy>=1.20.0
